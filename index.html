@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#144995">
+  <meta name="description" content="NachtPflege – Sicher durch die Nacht. Schulprototyp zur Kontrolle von Inkontinenzeinlagen im Nachtdienst.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>NachtPflege – Sicher durch die Nacht</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Sperrbildschirm / Anmeldung -->
+  <section id="lock" class="lock" aria-labelledby="lock-title"></section>
+
+  <div id="shell" class="shell" hidden>
+    <header class="topbar">
+      <a href="#/start" class="brand" aria-label="NachtPflege – zur Startseite">
+        <span class="brand-logo" aria-hidden="true"></span>
+        <span class="brand-text">
+          <strong>NachtPflege</strong>
+          <small>Sicher durch die Nacht</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <a href="#/start" id="alarm-btn" class="icon-btn alarm-btn" aria-label="Überfällige Kontrollen">
+          <span data-icon="bell"></span><span id="alarm-badge" class="badge" hidden>0</span>
+        </a>
+        <a href="#/einstellungen" class="icon-btn" aria-label="Einstellungen"><span data-icon="settings"></span></a>
+        <button type="button" class="icon-btn" data-action="lock" aria-label="App sperren"><span data-icon="lock"></span></button>
+      </div>
+    </header>
+
+    <div class="proto-banner" role="note">
+      <span data-icon="info"></span>
+      Schulprototyp mit erfundenen Daten – nicht für die echte Pflegedokumentation verwenden.
+    </div>
+
+    <main id="view" class="view" tabindex="-1"></main>
+
+    <nav class="tabbar" aria-label="Hauptnavigation">
+      <a href="#/start" data-tab="start"><span data-icon="home"></span><span>Start</span></a>
+      <a href="#/bewohner" data-tab="bewohner"><span data-icon="users"></span><span>Bewohner</span></a>
+      <a href="#/doku" data-tab="doku"><span data-icon="clipboard"></span><span>Dokumentation</span></a>
+      <a href="#/uebergabe" data-tab="uebergabe"><span data-icon="handover"></span><span>Übergabe</span></a>
+    </nav>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  <div id="modal" class="modal" hidden></div>
+
+  <noscript>
+    <p style="padding:2rem;font-size:1.2rem">NachtPflege benötigt JavaScript. Bitte aktivieren Sie JavaScript in Ihrem Browser.</p>
+  </noscript>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
