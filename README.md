@@ -44,3 +44,22 @@ js/app.js             Logik: Anmeldung, Fälligkeiten, Erinnerungen, Dokumentati
 manifest.webmanifest  Installierbar als Web-App
 icons/icon.svg        App-Symbol
 ```
+
+## Veröffentlichung auf GitHub Pages (passwortgeschützt)
+
+Der Ordner `docs/` enthält die **verschlüsselte** Version der App für GitHub Pages:
+
+- Die ganze App ist mit **AES-256-GCM** verschlüsselt. Der Schlüssel wird mit PBKDF2-SHA-256 (600 000 Runden) aus dem Zugangspasswort abgeleitet.
+- Beim Öffnen erscheint eine **Passwortmaske** (mit Anzeigen/Verbergen-Knopf). Erst mit dem richtigen Passwort wird die App im Browser entschlüsselt.
+- Innerhalb derselben Browser-Sitzung wird nicht erneut gefragt. Danach folgt wie gewohnt die PIN-Anmeldung der App.
+- Das Passwort steht **nicht** im Repository.
+
+**Pages einschalten (einmalig):** Repository → *Settings* → *Pages* → *Source: Deploy from a branch* → Branch `claude/laughing-archimedes-n86un9`, Ordner `/docs` → *Save*.
+
+**Nach Änderungen an der App oder für ein neues Passwort** neu bauen und `docs/` committen:
+
+```bash
+NACHTPFLEGE_PASSWORD='Neues-Passwort' node tools/build-pages.mjs
+```
+
+> Grenzen: GitHub Pages ist statisches Hosting ohne serverseitigen Login. Der Schutz beruht auf der Verschlüsselung. Bei einem **öffentlichen** Repository ist der unverschlüsselte Quellcode (nur erfundene Beispieldaten) auf GitHub einsehbar. In der App eingegebene Daten bleiben immer lokal im Browser und gelangen nie zu GitHub.

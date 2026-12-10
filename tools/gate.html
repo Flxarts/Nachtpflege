@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#144995">
+  <meta name="robots" content="noindex, nofollow">
+  <title>NachtPflege – Geschützter Zugang</title>
+  <link rel="icon" href="__ICON__" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.25rem;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 18px; color: #13203a;
+      background: radial-gradient(circle at 80% 10%, rgba(255,116,0,.25), transparent 40%), linear-gradient(160deg, #0e2a5c, #144995 60%, #1e5cb8);
+    }
+    .card { width: 100%; max-width: 440px; background: #fff; border-radius: 22px; padding: 1.75rem 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center; }
+    .logo { width: 84px; height: 84px; margin: 0 auto .75rem; border-radius: 22px; display: block; }
+    h1 { margin: 0; font-size: 2rem; color: #144995; }
+    .claim { margin: .25rem 0 0; color: #c95a00; font-weight: 800; }
+    .info { margin: 1rem 0 0; font-size: .95rem; color: #5a6680; }
+    form { margin-top: 1.25rem; text-align: left; display: flex; flex-direction: column; gap: .75rem; }
+    label { font-weight: 700; }
+    .pw { position: relative; }
+    input[type=password], input[type=text] {
+      width: 100%; font: inherit; min-height: 58px; padding: .7rem 3.5rem .7rem .9rem;
+      border: 2px solid #d6deeb; border-radius: 12px; color: inherit;
+    }
+    input:focus { outline: none; border-color: #144995; box-shadow: 0 0 0 3px #d3e0f3; }
+    .toggle { position: absolute; right: 6px; top: 6px; width: 46px; height: 46px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; color: #5a6680; }
+    .toggle:hover { background: #eaf0fa; }
+    .toggle svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    button[type=submit] {
+      min-height: 64px; border: 0; border-radius: 16px; background: #FF7400; color: #fff; font: inherit; font-size: 1.2rem; font-weight: 800;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(255,116,0,.35);
+    }
+    button[type=submit]:hover { background: #c95a00; }
+    button[disabled] { opacity: .7; cursor: wait; }
+    .error { color: #c62828; font-weight: 700; min-height: 1.4em; margin: 0; }
+    .legal { margin-top: 1rem; font-size: .78rem; color: #5a6680; }
+    .shake { animation: shake .4s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    :focus-visible { outline: 3px solid #FF7400; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <img class="logo" src="__ICON__" alt="">
+    <h1>NachtPflege</h1>
+    <p class="claim">Sicher durch die Nacht</p>
+    <p class="info">Geschützter Bereich. Bitte das Zugangspasswort eingeben.</p>
+    <form id="f" autocomplete="off">
+      <label for="pw">Passwort</label>
+      <div class="pw">
+        <input id="pw" type="password" autocomplete="current-password" required autofocus>
+        <button type="button" class="toggle" id="t" aria-label="Passwort anzeigen" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <p class="error" id="e" role="alert"></p>
+      <button type="submit" id="b">Entsperren</button>
+    </form>
+    <p class="legal">Schulprototyp mit ausschließlich erfundenen Daten. Nicht für die echte Pflegedokumentation verwenden.</p>
+  </main>
+  <noscript><p style="color:#fff">Bitte JavaScript aktivieren.</p></noscript>
+  <script>
+  (function () {
+    var P = __PAYLOAD__;
+    var KEY = 'nachtpflege.gate';
+    var dec = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+    var enc64 = function (u8) { var s = ''; u8.forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s); };
+    var f = document.getElementById('f'), pw = document.getElementById('pw'), e = document.getElementById('e'), b = document.getElementById('b');
+
+    if (!window.crypto || !crypto.subtle) {
+      e.textContent = 'Dieser Browser unterstützt die Entschlüsselung nicht (HTTPS erforderlich).';
+      b.disabled = true;
+      return;
+    }
+
+    function loaded() {
+      return document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); });
+    }
+
+    async function open(key) {
+      await loaded();
+      var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: dec(P.i) }, key, dec(P.c));
+      var html = new TextDecoder().decode(plain);
+      document.open();
+      document.write(html);
+      document.close();
+    }
+
+    // Innerhalb derselben Browser-Sitzung nicht erneut fragen
+    var saved = sessionStorage.getItem(KEY);
+    if (saved) {
+      crypto.subtle.importKey('raw', dec(saved), 'AES-GCM', false, ['decrypt'])
+        .then(open)
+        .catch(function () { sessionStorage.removeItem(KEY); });
+    }
+
+    document.getElementById('t').addEventListener('click', function () {
+      var show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      this.setAttribute('aria-pressed', String(show));
+      this.setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort anzeigen');
+      pw.focus();
+    });
+
+    f.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      e.textContent = '';
+      if (!pw.value) { e.textContent = 'Bitte das Passwort eingeben.'; return; }
+      b.disabled = true;
+      b.textContent = 'Wird geprüft …';
+      try {
+        var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.value), 'PBKDF2', false, ['deriveKey']);
+        var key = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: dec(P.s), iterations: P.it, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+        await crypto.subtle.decrypt({ name: 'AES-GCM', iv: dec(P.i) }, key, dec(P.c));
+        try { sessionStorage.setItem(KEY, enc64(new Uint8Array(await crypto.subtle.exportKey('raw', key)))); } catch (x) {}
+        await open(key);
+      } catch (err) {
+        e.textContent = 'Das Passwort ist nicht korrekt.';
+        b.disabled = false;
+        b.textContent = 'Entsperren';
+        pw.select();
+        var c = document.getElementById('card');
+        c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

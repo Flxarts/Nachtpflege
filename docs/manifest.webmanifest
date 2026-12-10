@@ -1,0 +1,13 @@
+{
+  "name": "NachtPflege – Sicher durch die Nacht",
+  "short_name": "NachtPflege",
+  "lang": "de",
+  "start_url": "./index.html#/start",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#144995",
+  "theme_color": "#144995",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
